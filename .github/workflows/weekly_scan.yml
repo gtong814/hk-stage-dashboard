@@ -1,0 +1,38 @@
+name: HK Stage Analysis Weekly Dashboard
+
+on:
+  schedule:
+    # 每週五 UTC 10:30 = 香港時間 18:30 (港股收市及數據更新後)
+    - cron: '30 10 * * 5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-dashboard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Stage Analysis Scanner & Build HTML
+        run: python scan_and_build.py
+
+      - name: Commit and Push updated dashboard
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add docs/index.html
+          git diff --quiet && git diff --staged --quiet || git commit -m "Update HK Stage Analysis Dashboard"
+          git push
