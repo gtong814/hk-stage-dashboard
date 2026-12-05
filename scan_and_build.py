@@ -139,7 +139,9 @@ def build_hk_bell_curve(df: pd.DataFrame, min_stocks: int = 2):
     grouped = grouped[grouped["Count"] >= min_stocks].copy()
     grouped["Zone"] = np.select(
         [grouped["SATA6_Pct"] < 40, grouped["SATA6_Pct"] < 60, grouped["SATA6_Pct"] >= 60],
-        ["Weak (0-40%)", "Neutral (40-60%)", "Strong (60-100%)"]
+        ["Weak (0-40%)", "Neutral (40-60%)", "Strong (60-100%)"],
+        default="Unknown"
+    )
     )
     return grouped.sort_values(["SATA6_Pct", "Avg_MRS"], ascending=False)
 
