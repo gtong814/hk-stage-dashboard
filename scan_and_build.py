@@ -103,14 +103,19 @@ def classify_stage(df: pd.DataFrame) -> pd.DataFrame:
     
     def get_substage(row):
         b, w, c, sma10 = row["Base_Stage"], row["Weeks_In_Stage"], row["Close"], row["SMA10"]
-        if b == "1/3": return "1/3"
+        if b == "1/3":
+            return "1/3"
         if b == "2":
-            if w == 1: return "2A"
-            if w >= 39: return "2B" if c >= sma10 else "2B-"
+            if w == 1:
+                return "2A"
+            if w >= 39:
+                return "2B" if c >= sma10 else "2B-"
             return "2" if c >= sma10 else "2-"
         if b == "4":
-            if w == 1: return "4A"
-            if w >= 39: return "4B" if c <= sma10 else "4B-"
+            if w == 1:
+                return "4A"
+            if w >= 39:
+                return "4B" if c <= sma10 else "4B-"
             return "4" if c <= sma10 else "4-"
         return "1/3"
 
@@ -141,7 +146,6 @@ def build_hk_bell_curve(df: pd.DataFrame, min_stocks: int = 2):
         [grouped["SATA6_Pct"] < 40, grouped["SATA6_Pct"] < 60, grouped["SATA6_Pct"] >= 60],
         ["Weak (0-40%)", "Neutral (40-60%)", "Strong (60-100%)"],
         default="Unknown"
-    )
     )
     return grouped.sort_values(["SATA6_Pct", "Avg_MRS"], ascending=False)
 
