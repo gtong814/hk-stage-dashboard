@@ -7,19 +7,20 @@
 <style>
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
   .container { max-width: 1280px; margin: 0 auto; }
-  .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 12px; margin-bottom: 20px; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 12px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 24px; }
   .card { background: #1e293b; padding: 16px; border-radius: 10px; border-left: 4px solid #38bdf8; }
-  .card h3 { margin: 0 0 8px 0; font-size: 14px; color: #94a3b8; }
-  .card .val { font-size: 26px; font-weight: bold; }
+  .card h3 { margin: 0 0 8px 0; font-size: 13px; color: #94a3b8; }
+  .card .val { font-size: 24px; font-weight: bold; }
   .section { background: #1e293b; padding: 20px; border-radius: 10px; margin-bottom: 24px; overflow-x: auto; }
-  .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px; }
   button.copy-btn { background: #22c55e; color: #0f172a; border: none; padding: 6px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; }
   button.copy-btn:hover { background: #16a34a; }
   .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .data-table th, .data-table td { padding: 8px 10px; text-align: right; border-bottom: 1px solid #334155; }
-  .data-table th:nth-child(-n+3), .data-table td:nth-child(-n+3) { text-align: left; }
+  .data-table th, .data-table td { padding: 8px 10px; text-align: right; border-bottom: 1px solid #334155; white-space: nowrap; }
+  .data-table th:nth-child(-n+2), .data-table td:nth-child(-n+2) { text-align: left; }
   .data-table th { color: #94a3b8; background: #0f172a; }
+  .data-table tr:hover { background: #334155; }
 </style>
 </head>
 <body>
@@ -27,24 +28,25 @@
   <div class="header">
     <div>
       <h1 style="margin:0; font-size:22px;">港股通 Stage Analysis 盤後復盤儀表板</h1>
-      <span style="color:#94a3b8; font-size:13px;">基準：2800.HK ｜ Core Total 門檻：10週均成交額 ≥ 1.5億港元 ｜ 更新時間：2026-12-06 07:44 HKT</span>
+      <span style="color:#94a3b8; font-size:13px;">基準：2800.HK ｜ Core Total 門檻：10週均成交額 ≥ 1.5億港元 ｜ 更新時間：2026-12-06 17:27 HKT</span>
     </div>
     <div style="background:#ef4444; color:#0f172a; padding:6px 14px; border-radius:20px; font-weight:bold;">負面 (Stage 4 偏弱)</div>
   </div>
 
   <div class="cards">
-    <div class="card" style="border-color:#22c55e;"><h3>Stage 2 (上升期)</h3><div class="val" style="color:#22c55e;">0.0%</div></div>
-    <div class="card" style="border-color:#f59e0b;"><h3>Stage 1/3 (盤整期)</h3><div class="val" style="color:#f59e0b;">0.0%</div></div>
-    <div class="card" style="border-color:#ef4444;"><h3>Stage 4 (下跌期)</h3><div class="val" style="color:#ef4444;">100.0%</div></div>
-    <div class="card" style="border-color:#38bdf8;"><h3>Core Total 樣本數</h3><div class="val">10 隻</div></div>
+    <div class="card" style="border-color:#22c55e;"><h3>Stage 2 (上升期)</h3><div class="val" style="color:#22c55e;">16.7%</div></div>
+    <div class="card" style="border-color:#f59e0b;"><h3>Stage 1/3 (盤整期)</h3><div class="val" style="color:#f59e0b;">8.3%</div></div>
+    <div class="card" style="border-color:#ef4444;"><h3>Stage 4 (下跌期)</h3><div class="val" style="color:#ef4444;">75.0%</div></div>
+    <div class="card" style="border-color:#22c55e;"><h3>SATA ≥ 6 強勢佔比</h3><div class="val" style="color:#22c55e;">20.8%</div></div>
+    <div class="card" style="border-color:#38bdf8;"><h3>Core Total 樣本數</h3><div class="val">48 隻</div></div>
   </div>
 
-  <div class="section"><div style="height:420px; width:100%;">                        <script>window.PlotlyConfig = {MathJaxConfig: 'local'};</script>
-        <script charset="utf-8" src="https://cdn.plot.ly/plotly-4.1.1.min.js" integrity="sha256-O24V1F27f8pb0glCkelh3cVHLNiHAJ5gCaVtq2aNch8=" crossorigin="anonymous"></script>                <div id="1bd38854-d6b8-482b-9539-b2a1ce95e0fd" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("1bd38854-d6b8-482b-9539-b2a1ce95e0fd")) {                    Plotly.newPlot(                        "1bd38854-d6b8-482b-9539-b2a1ce95e0fd",                        [{"customdata":{"dtype":"f8","bdata":"AAAAAAAAAAAAAAAAAAAAAArXo3A9ChdAAAAAAAAAAAAAAAAAAAAAAMP1KFyPQjLAAAAAAAAAAAAAAAAAAAAAAKRwPQrXozPAAAAAAAAAAAAAAAAAAAAAAM3MzMzMjDjA","shape":"4, 3"},"hovertemplate":"\u003cb\u003e%{x}\u003c\u002fb\u003e\u003cbr\u003eSATA \u2265 6 \u4f54\u6bd4: %{y}%\u003cbr\u003e\u9ad8\u65bc 30W \u5747\u7dda: %{customdata[0]}%\u003cbr\u003e\u672c\u9031\u6de8\u8b8a\u5316: %{customdata[1]:+d} \u96bb\u003cbr\u003e\u5e73\u5747 MRS: %{customdata[2]}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":["#64748b","#64748b","#64748b","#64748b"]},"text":["0.0%","0.0%","0.0%","0.0%"],"textposition":"outside","x":["\u80fd\u6e90-\u77f3\u6cb9\u53ca\u5929\u7136\u6c23","\u8cc7\u8a0a\u79d1\u6280-\u534a\u5c0e\u9ad4","\u8cc7\u8a0a\u79d1\u6280-\u8edf\u4ef6\u670d\u52d9","\u539f\u6750\u6599-\u9ec3\u91d1\u53ca\u8cb4\u91d1\u5c6c"],"y":{"dtype":"f8","bdata":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="},"type":"bar"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#f2f5fa"},"error_y":{"color":"#f2f5fa"},"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"baxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"line":{"color":"#283442"}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"marker":{"line":{"color":"#283442"}},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#506784"},"line":{"color":"rgb(17,17,17)"}},"header":{"fill":{"color":"#2a3f5f"},"line":{"color":"rgb(17,17,17)"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#f2f5fa","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#f2f5fa"},"geo":{"bgcolor":"rgb(17,17,17)","lakecolor":"rgb(17,17,17)","landcolor":"rgb(17,17,17)","showlakes":true,"showland":true,"subunitcolor":"#506784"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"rgb(17,17,17)","plot_bgcolor":"rgb(17,17,17)","polar":{"angularaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","radialaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"yaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"zaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"}},"shapedefaults":{"line":{"color":"#f2f5fa"}},"sliderdefaults":{"bgcolor":"#C8D4E3","bordercolor":"rgb(17,17,17)","borderwidth":1,"tickwidth":0},"ternary":{"aaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"baxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","caxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"title":{"x":0.05},"updatemenudefaults":{"bgcolor":"#506784","borderwidth":0},"xaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2}}},"shapes":[{"line":{"color":"#22c55e","dash":"dash"},"type":"line","x0":0,"x1":1,"xref":"x domain","y0":60,"y1":60,"yref":"y"},{"line":{"color":"#ef4444","dash":"dash"},"type":"line","x0":0,"x1":1,"xref":"x domain","y0":40,"y1":40,"yref":"y"}],"annotations":[{"showarrow":false,"text":"\u5f37\u52e2\u5340 (60%)","x":1,"xanchor":"right","xref":"x domain","y":60,"yanchor":"bottom","yref":"y"},{"showarrow":false,"text":"\u5f31\u52e2\u5340 (40%)","x":1,"xanchor":"right","xref":"x domain","y":40,"yanchor":"bottom","yref":"y"}],"yaxis":{"range":[0,110],"title":{"text":"SATA \u2265 6 \u4f54\u6bd4 (%)"}},"margin":{"l":40,"r":20,"t":50,"b":80},"title":{"text":"\u6e2f\u80a1\u901a\u6b21\u884c\u696d\u5e02\u5834\u5bec\u5ea6 (SATA \u2265 6 \u4f54\u6bd4\uff5c\u7da0=\u672c\u9031\u6de8\u8f49\u5f37\uff0c\u7d05=\u6de8\u8f49\u5f31)"},"paper_bgcolor":"#0f172a","plot_bgcolor":"#1e293b","height":420},                        {"responsive": true}                    )                };            </script>        </div></div>
+  <div class="section"><div style="height:380px; width:100%;">                        <script>window.PlotlyConfig = {MathJaxConfig: 'local'};</script>
+        <script charset="utf-8" src="https://cdn.plot.ly/plotly-4.1.1.min.js" integrity="sha256-O24V1F27f8pb0glCkelh3cVHLNiHAJ5gCaVtq2aNch8=" crossorigin="anonymous"></script>                <div id="dbd178c8-0613-433b-912b-1216f7a9cff2" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("dbd178c8-0613-433b-912b-1216f7a9cff2")) {                    Plotly.newPlot(                        "dbd178c8-0613-433b-912b-1216f7a9cff2",                        [{"hovertemplate":"\u003cb\u003eSATA %{x}\u003c\u002fb\u003e\u003cbr\u003e\u80a1\u7968\u6578\u91cf: %{y} \u96bb\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":["#ef4444","#ef4444","#ef4444","#ef4444","#f59e0b","#f59e0b","#22c55e","#22c55e","#22c55e","#22c55e","#22c55e"]},"text":{"dtype":"f8","bdata":"AAAAAAAAMEAAAAAAAAAiQAAAAAAAABRAAAAAAAAACEAAAAAAAAAQQAAAAAAAAPA\u002fAAAAAAAAAEAAAAAAAADwPwAAAAAAABBAAAAAAAAAAAAAAAAAAAAIQA=="},"textposition":"outside","x":["0 \u5206","1 \u5206","2 \u5206","3 \u5206","4 \u5206","5 \u5206","6 \u5206","7 \u5206","8 \u5206","9 \u5206","10 \u5206"],"y":{"dtype":"i1","bdata":"EAkFAwQBAgEEAAM="},"type":"bar"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#f2f5fa"},"error_y":{"color":"#f2f5fa"},"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"baxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"line":{"color":"#283442"}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"marker":{"line":{"color":"#283442"}},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#506784"},"line":{"color":"rgb(17,17,17)"}},"header":{"fill":{"color":"#2a3f5f"},"line":{"color":"rgb(17,17,17)"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#f2f5fa","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#f2f5fa"},"geo":{"bgcolor":"rgb(17,17,17)","lakecolor":"rgb(17,17,17)","landcolor":"rgb(17,17,17)","showlakes":true,"showland":true,"subunitcolor":"#506784"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"rgb(17,17,17)","plot_bgcolor":"rgb(17,17,17)","polar":{"angularaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","radialaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"yaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"zaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"}},"shapedefaults":{"line":{"color":"#f2f5fa"}},"sliderdefaults":{"bgcolor":"#C8D4E3","bordercolor":"rgb(17,17,17)","borderwidth":1,"tickwidth":0},"ternary":{"aaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"baxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","caxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"title":{"x":0.05},"updatemenudefaults":{"bgcolor":"#506784","borderwidth":0},"xaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2}}},"margin":{"l":40,"r":20,"t":55,"b":55},"title":{"text":"\u6e2f\u80a1\u901a Core Total \u5e02\u5834\u5bec\u5ea6\u9418\u5f62\u5206\u4f48 (SATA \u2265 6 \u4f54\u6bd4\uff1a20.8% \uff5c \u9ad8\u65bc 30W \u5747\u7dda\uff1a22.9%)"},"paper_bgcolor":"#0f172a","plot_bgcolor":"#1e293b","yaxis":{"title":{"text":"\u80a1\u7968\u6578\u91cf (\u96bb)"}},"xaxis":{"title":{"text":"SATA Score (\u7d05=\u5f31\u52e2 0-3\uff5c\u6a59=\u4e2d\u6027 4-5\uff5c\u7da0=\u5f37\u52e2 6-10)"}},"height":380},                        {"responsive": true}                    )                };            </script>        </div></div>
 
   <div class="section">
     <div class="section-head">
-      <h2 style="margin:0; font-size:18px;">突破前夕：Approaching Stage 2 (&lt; 0.5x ATR)</h2>
+      <h2 style="margin:0; font-size:18px;">突破前夕：Approaching Stage 2 (&lt; 0.5x ATR)（0 隻）</h2>
       <button class="copy-btn" onclick="navigator.clipboard.writeText(''); alert('已複製 TradingView 代碼！')">複製 TV 清單</button>
     </div>
     <p style='color:#94a3b8;'>本週暫無符合條件標的。</p>
@@ -52,10 +54,660 @@
 
   <div class="section">
     <div class="section-head">
-      <h2 style="margin:0; font-size:18px;">剛轉入上升期：Stage 2A Transition (WCR ≥ 75%)</h2>
+      <h2 style="margin:0; font-size:18px;">剛轉入上升期：Stage 2A Transition (WCR ≥ 75%)（0 隻）</h2>
       <button class="copy-btn" onclick="navigator.clipboard.writeText(''); alert('已複製 TradingView 代碼！')">複製 TV 清單</button>
     </div>
     <p style='color:#94a3b8;'>本週暫無符合條件標的。</p>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <h2 style="margin:0; font-size:18px;">強勢龍頭明細表：Top 80 (按 SATA 與 MRS 排序)</h2>
+      <button class="copy-btn" onclick="navigator.clipboard.writeText('HKEX:6160,HKEX:939,HKEX:1398,HKEX:3988,HKEX:2269,HKEX:2020,HKEX:3968,HKEX:1801,HKEX:2382,HKEX:386,HKEX:941,HKEX:992,HKEX:857,HKEX:1299,HKEX:2331,HKEX:388,HKEX:728,HKEX:9926,HKEX:5,HKEX:1088,HKEX:2318,HKEX:981,HKEX:1347,HKEX:883,HKEX:9618,HKEX:1810,HKEX:762,HKEX:9992,HKEX:2015,HKEX:2276'); alert('已複製前 30 名 TradingView 代碼！')">複製前 30 名 TV 代碼</button>
+    </div>
+    <table class="dataframe data-table">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Ticker</th>
+      <th>Name</th>
+      <th>Close</th>
+      <th>Sub_Stage</th>
+      <th>SATA</th>
+      <th>Pct_Chg</th>
+      <th>WCR</th>
+      <th>MRS</th>
+      <th>S2_Level</th>
+      <th>Dist_S2_ATR</th>
+      <th>AvgTurnover10_M</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>6160.HK</td>
+      <td>百濟神州</td>
+      <td>265.80</td>
+      <td>2</td>
+      <td>10</td>
+      <td>3.59</td>
+      <td>74.0</td>
+      <td>46.68</td>
+      <td>267.00</td>
+      <td>0.05</td>
+      <td>4203.3</td>
+    </tr>
+    <tr>
+      <td>0939.HK</td>
+      <td>建設銀行</td>
+      <td>10.04</td>
+      <td>2</td>
+      <td>10</td>
+      <td>1.08</td>
+      <td>44.6</td>
+      <td>30.76</td>
+      <td>10.52</td>
+      <td>1.12</td>
+      <td>11301.5</td>
+    </tr>
+    <tr>
+      <td>1398.HK</td>
+      <td>工商銀行</td>
+      <td>7.78</td>
+      <td>2</td>
+      <td>10</td>
+      <td>1.97</td>
+      <td>78.7</td>
+      <td>26.64</td>
+      <td>8.18</td>
+      <td>0.99</td>
+      <td>7659.0</td>
+    </tr>
+    <tr>
+      <td>3988.HK</td>
+      <td>中國銀行</td>
+      <td>5.88</td>
+      <td>2B-</td>
+      <td>8</td>
+      <td>-2.41</td>
+      <td>18.2</td>
+      <td>27.64</td>
+      <td>6.29</td>
+      <td>1.34</td>
+      <td>5949.8</td>
+    </tr>
+    <tr>
+      <td>2269.HK</td>
+      <td>藥明生物</td>
+      <td>44.82</td>
+      <td>2-</td>
+      <td>8</td>
+      <td>1.82</td>
+      <td>32.4</td>
+      <td>24.43</td>
+      <td>58.00</td>
+      <td>2.18</td>
+      <td>7869.6</td>
+    </tr>
+    <tr>
+      <td>2020.HK</td>
+      <td>安踏體育</td>
+      <td>80.65</td>
+      <td>2</td>
+      <td>8</td>
+      <td>-2.12</td>
+      <td>23.2</td>
+      <td>17.26</td>
+      <td>83.00</td>
+      <td>0.48</td>
+      <td>3549.0</td>
+    </tr>
+    <tr>
+      <td>3968.HK</td>
+      <td>招商銀行</td>
+      <td>51.40</td>
+      <td>2-</td>
+      <td>8</td>
+      <td>-1.25</td>
+      <td>26.2</td>
+      <td>16.24</td>
+      <td>55.60</td>
+      <td>1.66</td>
+      <td>3033.2</td>
+    </tr>
+    <tr>
+      <td>1801.HK</td>
+      <td>信達生物</td>
+      <td>88.45</td>
+      <td>1/3</td>
+      <td>7</td>
+      <td>1.14</td>
+      <td>27.8</td>
+      <td>12.15</td>
+      <td>106.40</td>
+      <td>2.27</td>
+      <td>4452.9</td>
+    </tr>
+    <tr>
+      <td>2382.HK</td>
+      <td>舜宇光學</td>
+      <td>64.85</td>
+      <td>1/3</td>
+      <td>6</td>
+      <td>0.15</td>
+      <td>20.7</td>
+      <td>13.80</td>
+      <td>74.10</td>
+      <td>1.57</td>
+      <td>2524.9</td>
+    </tr>
+    <tr>
+      <td>0386.HK</td>
+      <td>中國石化</td>
+      <td>4.41</td>
+      <td>2-</td>
+      <td>6</td>
+      <td>-1.67</td>
+      <td>31.0</td>
+      <td>9.73</td>
+      <td>4.93</td>
+      <td>2.35</td>
+      <td>2681.2</td>
+    </tr>
+    <tr>
+      <td>0941.HK</td>
+      <td>中國移動</td>
+      <td>77.05</td>
+      <td>4</td>
+      <td>5</td>
+      <td>-0.90</td>
+      <td>0.0</td>
+      <td>9.72</td>
+      <td>81.70</td>
+      <td>2.29</td>
+      <td>5817.9</td>
+    </tr>
+    <tr>
+      <td>0992.HK</td>
+      <td>聯想集團</td>
+      <td>19.04</td>
+      <td>1/3</td>
+      <td>4</td>
+      <td>4.04</td>
+      <td>49.8</td>
+      <td>13.28</td>
+      <td>37.88</td>
+      <td>4.41</td>
+      <td>13390.5</td>
+    </tr>
+    <tr>
+      <td>0857.HK</td>
+      <td>中國石油</td>
+      <td>9.56</td>
+      <td>4</td>
+      <td>4</td>
+      <td>-1.55</td>
+      <td>33.8</td>
+      <td>11.51</td>
+      <td>11.29</td>
+      <td>2.48</td>
+      <td>4706.9</td>
+    </tr>
+    <tr>
+      <td>1299.HK</td>
+      <td>友邦保險</td>
+      <td>74.90</td>
+      <td>4-</td>
+      <td>4</td>
+      <td>-0.20</td>
+      <td>70.6</td>
+      <td>6.14</td>
+      <td>80.00</td>
+      <td>1.22</td>
+      <td>9787.0</td>
+    </tr>
+    <tr>
+      <td>2331.HK</td>
+      <td>李寧</td>
+      <td>12.52</td>
+      <td>1/3</td>
+      <td>4</td>
+      <td>-2.34</td>
+      <td>2.9</td>
+      <td>0.96</td>
+      <td>15.63</td>
+      <td>2.58</td>
+      <td>1418.0</td>
+    </tr>
+    <tr>
+      <td>0388.HK</td>
+      <td>香港交易所</td>
+      <td>362.20</td>
+      <td>4</td>
+      <td>3</td>
+      <td>-0.33</td>
+      <td>16.7</td>
+      <td>2.43</td>
+      <td>425.20</td>
+      <td>3.80</td>
+      <td>6446.7</td>
+    </tr>
+    <tr>
+      <td>0728.HK</td>
+      <td>中國電信</td>
+      <td>4.28</td>
+      <td>4</td>
+      <td>3</td>
+      <td>-2.39</td>
+      <td>0.0</td>
+      <td>1.34</td>
+      <td>4.97</td>
+      <td>3.33</td>
+      <td>882.7</td>
+    </tr>
+    <tr>
+      <td>9926.HK</td>
+      <td>康方生物</td>
+      <td>86.85</td>
+      <td>4-</td>
+      <td>3</td>
+      <td>51.31</td>
+      <td>72.7</td>
+      <td>-7.97</td>
+      <td>111.50</td>
+      <td>1.45</td>
+      <td>6011.9</td>
+    </tr>
+    <tr>
+      <td>0005.HK</td>
+      <td>匯豐控股</td>
+      <td>129.20</td>
+      <td>4</td>
+      <td>2</td>
+      <td>-0.54</td>
+      <td>22.0</td>
+      <td>1.82</td>
+      <td>167.78</td>
+      <td>4.35</td>
+      <td>8665.2</td>
+    </tr>
+    <tr>
+      <td>1088.HK</td>
+      <td>中國神華</td>
+      <td>38.34</td>
+      <td>4</td>
+      <td>2</td>
+      <td>-1.94</td>
+      <td>6.7</td>
+      <td>1.50</td>
+      <td>45.84</td>
+      <td>2.78</td>
+      <td>3504.0</td>
+    </tr>
+    <tr>
+      <td>2318.HK</td>
+      <td>中國平安</td>
+      <td>51.45</td>
+      <td>4-</td>
+      <td>2</td>
+      <td>-0.39</td>
+      <td>4.8</td>
+      <td>-0.10</td>
+      <td>58.20</td>
+      <td>2.67</td>
+      <td>8522.6</td>
+    </tr>
+    <tr>
+      <td>0981.HK</td>
+      <td>中芯國際</td>
+      <td>50.85</td>
+      <td>4-</td>
+      <td>2</td>
+      <td>-4.78</td>
+      <td>11.5</td>
+      <td>-14.13</td>
+      <td>71.35</td>
+      <td>2.87</td>
+      <td>21297.9</td>
+    </tr>
+    <tr>
+      <td>1347.HK</td>
+      <td>華虹半導體</td>
+      <td>76.00</td>
+      <td>4</td>
+      <td>2</td>
+      <td>-2.75</td>
+      <td>22.9</td>
+      <td>-22.40</td>
+      <td>125.60</td>
+      <td>3.39</td>
+      <td>16171.9</td>
+    </tr>
+    <tr>
+      <td>0883.HK</td>
+      <td>中國海洋石油</td>
+      <td>21.14</td>
+      <td>4</td>
+      <td>1</td>
+      <td>-1.31</td>
+      <td>8.8</td>
+      <td>0.01</td>
+      <td>26.00</td>
+      <td>3.54</td>
+      <td>8498.2</td>
+    </tr>
+    <tr>
+      <td>9618.HK</td>
+      <td>京東集團</td>
+      <td>99.10</td>
+      <td>4</td>
+      <td>1</td>
+      <td>-6.69</td>
+      <td>12.5</td>
+      <td>-0.96</td>
+      <td>114.90</td>
+      <td>1.77</td>
+      <td>4938.1</td>
+    </tr>
+    <tr>
+      <td>1810.HK</td>
+      <td>小米集團</td>
+      <td>24.02</td>
+      <td>4A</td>
+      <td>1</td>
+      <td>-13.60</td>
+      <td>7.5</td>
+      <td>-12.01</td>
+      <td>31.74</td>
+      <td>2.57</td>
+      <td>22325.8</td>
+    </tr>
+    <tr>
+      <td>0762.HK</td>
+      <td>中國聯通</td>
+      <td>5.30</td>
+      <td>4B</td>
+      <td>1</td>
+      <td>0.38</td>
+      <td>44.9</td>
+      <td>-12.27</td>
+      <td>6.14</td>
+      <td>3.36</td>
+      <td>948.3</td>
+    </tr>
+    <tr>
+      <td>9992.HK</td>
+      <td>泡泡瑪特</td>
+      <td>132.20</td>
+      <td>4B</td>
+      <td>1</td>
+      <td>-6.37</td>
+      <td>5.5</td>
+      <td>-13.15</td>
+      <td>158.50</td>
+      <td>2.78</td>
+      <td>4883.7</td>
+    </tr>
+    <tr>
+      <td>2015.HK</td>
+      <td>理想汽車</td>
+      <td>44.56</td>
+      <td>4</td>
+      <td>1</td>
+      <td>-7.86</td>
+      <td>12.7</td>
+      <td>-13.90</td>
+      <td>50.50</td>
+      <td>1.29</td>
+      <td>2483.8</td>
+    </tr>
+    <tr>
+      <td>2276.HK</td>
+      <td>康耐特光學</td>
+      <td>33.82</td>
+      <td>4</td>
+      <td>1</td>
+      <td>0.24</td>
+      <td>27.8</td>
+      <td>-14.95</td>
+      <td>48.74</td>
+      <td>3.62</td>
+      <td>266.8</td>
+    </tr>
+    <tr>
+      <td>1818.HK</td>
+      <td>招金礦業</td>
+      <td>15.56</td>
+      <td>4</td>
+      <td>1</td>
+      <td>-1.83</td>
+      <td>10.6</td>
+      <td>-29.97</td>
+      <td>23.40</td>
+      <td>3.88</td>
+      <td>1382.1</td>
+    </tr>
+    <tr>
+      <td>1787.HK</td>
+      <td>山東黃金</td>
+      <td>15.89</td>
+      <td>4</td>
+      <td>1</td>
+      <td>-4.39</td>
+      <td>11.9</td>
+      <td>-34.31</td>
+      <td>28.16</td>
+      <td>5.87</td>
+      <td>1570.8</td>
+    </tr>
+    <tr>
+      <td>2018.HK</td>
+      <td>瑞聲科技</td>
+      <td>33.86</td>
+      <td>4</td>
+      <td>0</td>
+      <td>1.20</td>
+      <td>5.9</td>
+      <td>-2.70</td>
+      <td>45.18</td>
+      <td>3.11</td>
+      <td>998.6</td>
+    </tr>
+    <tr>
+      <td>1171.HK</td>
+      <td>兗礦能源</td>
+      <td>10.47</td>
+      <td>4</td>
+      <td>0</td>
+      <td>-1.97</td>
+      <td>10.9</td>
+      <td>-4.60</td>
+      <td>13.90</td>
+      <td>3.96</td>
+      <td>1557.7</td>
+    </tr>
+    <tr>
+      <td>9999.HK</td>
+      <td>網易</td>
+      <td>162.80</td>
+      <td>4</td>
+      <td>0</td>
+      <td>-2.80</td>
+      <td>20.2</td>
+      <td>-5.38</td>
+      <td>206.45</td>
+      <td>2.30</td>
+      <td>7653.4</td>
+    </tr>
+    <tr>
+      <td>2628.HK</td>
+      <td>中國人壽</td>
+      <td>22.62</td>
+      <td>4</td>
+      <td>0</td>
+      <td>-2.75</td>
+      <td>0.9</td>
+      <td>-8.55</td>
+      <td>31.12</td>
+      <td>3.83</td>
+      <td>6048.4</td>
+    </tr>
+    <tr>
+      <td>3690.HK</td>
+      <td>美團</td>
+      <td>63.95</td>
+      <td>4</td>
+      <td>0</td>
+      <td>-5.75</td>
+      <td>13.8</td>
+      <td>-13.39</td>
+      <td>83.00</td>
+      <td>2.56</td>
+      <td>12820.8</td>
+    </tr>
+    <tr>
+      <td>2899.HK</td>
+      <td>紫金礦業</td>
+      <td>24.56</td>
+      <td>4</td>
+      <td>0</td>
+      <td>-0.81</td>
+      <td>14.1</td>
+      <td>-19.13</td>
+      <td>37.90</td>
+      <td>4.63</td>
+      <td>7212.8</td>
+    </tr>
+    <tr>
+      <td>0700.HK</td>
+      <td>騰訊控股</td>
+      <td>334.40</td>
+      <td>4B</td>
+      <td>0</td>
+      <td>-5.00</td>
+      <td>0.8</td>
+      <td>-21.68</td>
+      <td>463.40</td>
+      <td>4.18</td>
+      <td>47172.2</td>
+    </tr>
+    <tr>
+      <td>9988.HK</td>
+      <td>阿里巴巴</td>
+      <td>83.75</td>
+      <td>4</td>
+      <td>0</td>
+      <td>-5.15</td>
+      <td>8.3</td>
+      <td>-23.84</td>
+      <td>118.30</td>
+      <td>3.53</td>
+      <td>38538.6</td>
+    </tr>
+    <tr>
+      <td>0175.HK</td>
+      <td>吉利汽車</td>
+      <td>11.86</td>
+      <td>4</td>
+      <td>0</td>
+      <td>-11.16</td>
+      <td>5.8</td>
+      <td>-25.02</td>
+      <td>18.08</td>
+      <td>4.84</td>
+      <td>2871.8</td>
+    </tr>
+    <tr>
+      <td>0285.HK</td>
+      <td>比亞迪電子</td>
+      <td>17.57</td>
+      <td>4B</td>
+      <td>0</td>
+      <td>-5.23</td>
+      <td>18.7</td>
+      <td>-26.42</td>
+      <td>27.52</td>
+      <td>5.47</td>
+      <td>900.4</td>
+    </tr>
+    <tr>
+      <td>2600.HK</td>
+      <td>中國鋁業</td>
+      <td>6.02</td>
+      <td>4</td>
+      <td>0</td>
+      <td>-2.98</td>
+      <td>5.0</td>
+      <td>-29.92</td>
+      <td>9.18</td>
+      <td>5.73</td>
+      <td>1181.5</td>
+    </tr>
+    <tr>
+      <td>1211.HK</td>
+      <td>比亞迪股份</td>
+      <td>54.75</td>
+      <td>4</td>
+      <td>0</td>
+      <td>-7.20</td>
+      <td>15.3</td>
+      <td>-31.06</td>
+      <td>91.95</td>
+      <td>5.80</td>
+      <td>8102.7</td>
+    </tr>
+    <tr>
+      <td>3993.HK</td>
+      <td>洛陽鉬業</td>
+      <td>10.55</td>
+      <td>4</td>
+      <td>0</td>
+      <td>-6.64</td>
+      <td>13.2</td>
+      <td>-31.75</td>
+      <td>17.94</td>
+      <td>5.42</td>
+      <td>2102.7</td>
+    </tr>
+    <tr>
+      <td>1378.HK</td>
+      <td>中國宏橋</td>
+      <td>16.42</td>
+      <td>4</td>
+      <td>0</td>
+      <td>-5.03</td>
+      <td>6.1</td>
+      <td>-32.36</td>
+      <td>24.66</td>
+      <td>4.74</td>
+      <td>3154.6</td>
+    </tr>
+    <tr>
+      <td>9880.HK</td>
+      <td>優必選</td>
+      <td>58.45</td>
+      <td>4</td>
+      <td>0</td>
+      <td>-1.52</td>
+      <td>0.0</td>
+      <td>-33.84</td>
+      <td>89.00</td>
+      <td>2.94</td>
+      <td>2784.6</td>
+    </tr>
+    <tr>
+      <td>9868.HK</td>
+      <td>小鵬汽車</td>
+      <td>32.04</td>
+      <td>4</td>
+      <td>0</td>
+      <td>-12.51</td>
+      <td>10.3</td>
+      <td>-37.03</td>
+      <td>45.18</td>
+      <td>3.28</td>
+      <td>2468.3</td>
+    </tr>
+  </tbody>
+</table>
   </div>
 </div>
 </body>
