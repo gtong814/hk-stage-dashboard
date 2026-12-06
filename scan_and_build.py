@@ -1,4 +1,5 @@
 import os
+import time
 from datetime import datetime, timezone, timedelta
 import yfinance as yf
 import pandas as pd
@@ -10,27 +11,70 @@ import plotly.graph_objects as go
 # ==========================================
 BENCHMARK = "2800.HK"  # 盈富基金作為 Mansfield RS 基準
 MIN_AVG_WEEKLY_TURNOVER_HKD = 150_000_000  # 10週均成交額 1.5 億港元 (約日均 3,000 萬)
+BATCH_SIZE = 60  # yfinance 每次批量下載股數，避免逾時或限流
 
-# 範例港股通名單與行業對應 (之後可改用 CSV 或 akshare 匯入完整名單)
-HK_GGT_SAMPLE = [
-    {"Ticker": "0700.HK", "Name": "騰訊控股", "Sub_Industry": "資訊科技-軟件服務"},
-    {"Ticker": "9988.HK", "Name": "阿里巴巴", "Sub_Industry": "資訊科技-軟件服務"},
-    {"Ticker": "3690.HK", "Name": "美團",     "Sub_Industry": "資訊科技-軟件服務"},
-    {"Ticker": "0981.HK", "Name": "中芯國際", "Sub_Industry": "資訊科技-半導體"},
-    {"Ticker": "1347.HK", "Name": "華虹半導體", "Sub_Industry": "資訊科技-半導體"},
-    {"Ticker": "2899.HK", "Name": "紫金礦業", "Sub_Industry": "原材料-黃金及貴金屬"},
-    {"Ticker": "1818.HK", "Name": "招金礦業", "Sub_Industry": "原材料-黃金及貴金屬"},
-    {"Ticker": "0883.HK", "Name": "中國海洋石油", "Sub_Industry": "能源-石油及天然氣"},
-    {"Ticker": "0857.HK", "Name": "中國石油", "Sub_Industry": "能源-石油及天然氣"},
-    {"Ticker": "9880.HK", "Name": "優必選",   "Sub_Industry": "工業-機器人及自動化"},
+# 備用核心名單 (若 akshare 在 GitHub Actions 網路環境暫時限流時自動啟用)
+FALLBACK_HK_GGT = [
+    ("0700.HK", "騰訊控股"), ("9988.HK", "阿里巴巴"), ("3690.HK", "美團"),
+    ("1810.HK", "小米集團"), ("9618.HK", "京東集團"), ("9999.HK", "網易"),
+    ("0981.HK", "中芯國際"), ("1347.HK", "華虹半導體"), ("0992.HK", "聯想集團"),
+    ("2382.HK", "舜宇光學"), ("2018.HK", "瑞聲科技"), ("0285.HK", "比亞迪電子"),
+    ("1211.HK", "比亞迪股份"), ("2015.HK", "理想汽車"), ("9868.HK", "小鵬汽車"),
+    ("0175.HK", "吉利汽車"), ("9880.HK", "優必選"), ("2276.HK", "康耐特光學"),
+    ("2899.HK", "紫金礦業"), ("1818.HK", "招金礦業"), ("1787.HK", "山東黃金"),
+    ("3993.HK", "洛陽鉬業"), ("1378.HK", "中國宏橋"), ("2600.HK", "中國鋁業"),
+    ("0883.HK", "中國海洋石油"), ("0857.HK", "中國石油"), ("0386.HK", "中國石化"),
+    ("1088.HK", "中國神華"), ("1171.HK", "兗礦能源"), ("0939.HK", "建設銀行"),
+    ("1398.HK", "工商銀行"), ("3988.HK", "中國銀行"), ("3968.HK", "招商銀行"),
+    ("2318.HK", "中國平安"), ("2628.HK", "中國人壽"), ("0388.HK", "香港交易所"),
+    ("0005.HK", "匯豐控股"), ("1299.HK", "友邦保險"), ("0941.HK", "中國移動"),
+    ("0728.HK", "中國電信"), ("0762.HK", "中國聯通"), ("6160.HK", "百濟神州"),
+    ("1801.HK", "信達生物"), ("2269.HK", "藥明生物"), ("9926.HK", "康方生物"),
+    ("9992.HK", "泡泡瑪特"), ("2020.HK", "安踏體育"), ("2331.HK", "李寧"),
 ]
-meta_df = pd.DataFrame(HK_GGT_SAMPLE)
+
+def hk_code_to_yf(code: str) -> str:
+    """將 5 位數港股代碼 (如 00700 / 09880) 轉換為 yfinance 格式 (0700.HK / 9880.HK)"""
+    c = str(code).strip().zfill(5)
+    return f"{c[1:]}.HK" if c.startswith("0") else f"{c}.HK"
+
+def get_hk_ggt_universe() -> pd.DataFrame:
+    """優先透過 akshare 抓取最新全港股通名單，失敗則退回內建核心名單"""
+    try:
+        import akshare as ak
+        df_ggt = ak.stock_hk_ggt_components_em()
+        code_col = "代码" if "代码" in df_ggt.columns else df_ggt.columns[1]
+        name_col = "名称" if "名称" in df_ggt.columns else df_ggt.columns[2]
+        records = []
+        for _, r in df_ggt.iterrows():
+            code_str = str(r[code_col]).strip()
+            if code_str.isdigit():
+                records.append({
+                    "Ticker": hk_code_to_yf(code_str),
+                    "Name": str(r[name_col]).strip()
+                })
+        meta = pd.DataFrame(records).drop_duplicates(subset=["Ticker"])
+        if len(meta) >= 50:
+            print(f"成功透過 akshare 取得 {len(meta)} 隻港股通標的")
+            return meta
+    except Exception as e:
+        print(f"akshare 抓取失敗 ({e})，改用內建核心港股通名單")
+    return pd.DataFrame(FALLBACK_HK_GGT, columns=["Ticker", "Name"])
 
 # ==========================================
 # 2. 核心指標、階段分類與 SATA Score 引擎
 # ==========================================
-def calc_hk_weekly_indicators(df: pd.DataFrame, bench_close: pd.Series) -> pd.DataFrame:
+def normalize_index(df: pd.DataFrame) -> pd.DataFrame:
+    """移除時區並統一為日期索引，避免與基準對齊時出現 NaN"""
     df = df.copy()
+    idx = pd.to_datetime(df.index)
+    if idx.tz is not None:
+        idx = idx.tz_localize(None)
+    df.index = idx.normalize()
+    return df[~df.index.duplicated(keep="last")].sort_index()
+
+def calc_hk_weekly_indicators(df: pd.DataFrame, bench_close: pd.Series) -> pd.DataFrame:
+    df = normalize_index(df)
     
     # 均線與斜率
     df["SMA10"] = df["Close"].rolling(10).mean()
@@ -59,8 +103,13 @@ def calc_hk_weekly_indicators(df: pd.DataFrame, bench_close: pd.Series) -> pd.Da
     df["AvgTurnover10"] = df["Weekly_Turnover"].rolling(10).mean()
     df["RelTurnover"] = df["Weekly_Turnover"] / df["AvgTurnover10"]
     
-    # 未平滑 Mansfield RS (對比 2800.HK，52 週基準)
-    aligned_bench = bench_close.reindex(df.index).ffill()
+    # 未平滑 Mansfield RS (對比 2800.HK，52 週基準，使用 merge_asof 容忍日期微差)
+    bench_df_tmp = bench_close.rename("Bench").reset_index()
+    bench_df_tmp.columns = ["Date", "Bench"]
+    stock_dates = pd.DataFrame({"Date": df.index})
+    merged_bench = pd.merge_asof(stock_dates, bench_df_tmp, on="Date", direction="backward")
+    aligned_bench = pd.Series(merged_bench["Bench"].values, index=df.index)
+    
     rs_raw = df["Close"] / aligned_bench
     rs_ma52 = rs_raw.rolling(52).mean()
     df["MRS"] = ((rs_raw / rs_ma52) - 1) * 100
@@ -85,7 +134,7 @@ def calc_hk_weekly_indicators(df: pd.DataFrame, bench_close: pd.Series) -> pd.Da
         df["Close"] >= (df["High52"] * 0.75),
         df["Close"] >= (df["Low52"] * 1.30),
     ]
-    df["SATA"] = sum(c.astype(int) for c in sata_conditions)
+    df["SATA"] = sum(c.fillna(False).astype(int) for c in sata_conditions)
     df["SATA_Prev"] = df["SATA"].shift(1)
     df["Above_SMA30"] = df["Close"] > df["SMA30"]
     
@@ -125,77 +174,80 @@ def classify_stage(df: pd.DataFrame) -> pd.DataFrame:
 def to_tv_hkex(tickers):
     return ",".join(f"HKEX:{int(t.replace('.HK', ''))}" for t in tickers)
 
-def build_hk_bell_curve(df: pd.DataFrame, min_stocks: int = 2):
-    if df.empty:
-        return pd.DataFrame(columns=["Sub_Industry", "Count", "SATA6_Pct", "Above_SMA30_Pct", "Weekly_Net_Chg", "Avg_MRS", "Zone"])
-    d = df.copy()
-    d["Is_Strong"] = d["SATA"] >= 6
-    d["Was_Strong"] = d["SATA_Prev"] >= 6
-    d["Cross_Net"] = d["Is_Strong"].astype(int) - d["Was_Strong"].astype(int)
-    
-    grouped = d.groupby("Sub_Industry").agg(
-        Count=("Ticker", "count"),
-        SATA6_Pct=("Is_Strong", lambda s: round(s.mean() * 100, 1)),
-        Above_SMA30_Pct=("Above_SMA30", lambda s: round(s.mean() * 100, 1)),
-        Weekly_Net_Chg=("Cross_Net", "sum"),
-        Avg_MRS=("MRS", lambda s: round(s.mean(), 2))
-    ).reset_index()
-    
-    grouped = grouped[grouped["Count"] >= min_stocks].copy()
-    grouped["Zone"] = np.select(
-        [grouped["SATA6_Pct"] < 40, grouped["SATA6_Pct"] < 60, grouped["SATA6_Pct"] >= 60],
-        ["Weak (0-40%)", "Neutral (40-60%)", "Strong (60-100%)"],
-        default="Unknown"
-    )
-    return grouped.sort_values(["SATA6_Pct", "Avg_MRS"], ascending=False)
-
 # ==========================================
-# 3. 批量下載與執行掃描
+# 3. 分批下載與執行掃描
 # ==========================================
-bench_df = yf.download(BENCHMARK, period="2y", interval="1wk", progress=False)
-bench_close = bench_df["Close"].squeeze()
-
+meta_df = get_hk_ggt_universe()
+name_map = dict(zip(meta_df["Ticker"], meta_df["Name"]))
 tickers_list = meta_df["Ticker"].tolist()
-all_data = yf.download(tickers_list, period="2y", interval="1wk", group_by="ticker", progress=False)
+
+bench_raw = yf.download(BENCHMARK, period="2y", interval="1wk", progress=False)
+if isinstance(bench_raw.columns, pd.MultiIndex):
+    bench_raw.columns = bench_raw.columns.get_level_values(0)
+bench_raw = normalize_index(bench_raw)
+bench_close = bench_raw["Close"].dropna()
 
 results = []
-for _, row in meta_df.iterrows():
-    ticker = row["Ticker"]
+for i in range(0, len(tickers_list), BATCH_SIZE):
+    batch = tickers_list[i:i + BATCH_SIZE]
     try:
-        raw = all_data[ticker].dropna(subset=["Close"]) if len(tickers_list) > 1 else all_data.dropna(subset=["Close"])
-    except KeyError:
-        continue
-    if len(raw) < 55:
+        batch_data = yf.download(batch, period="2y", interval="1wk", group_by="ticker", progress=False, threads=True)
+    except Exception as e:
+        print(f"批次 {i} 下載失敗: {e}")
         continue
         
-    df = calc_hk_weekly_indicators(raw, bench_close)
-    df = classify_stage(df)
-    latest = df.iloc[-1]
-    
-    results.append({
-        "Ticker": ticker,
-        "Name": row["Name"],
-        "Sub_Industry": row["Sub_Industry"],
-        "Close": round(float(latest["Close"]), 2),
-        "Sub_Stage": latest["Sub_Stage"],
-        "Base_Stage": latest["Base_Stage"],
-        "Stage_Changed": bool(latest["Stage_Changed"]),
-        "Weeks_In_Stage": int(latest["Weeks_In_Stage"]),
-        "SATA": int(latest["SATA"]),
-        "SATA_Prev": int(latest["SATA_Prev"]) if pd.notna(latest["SATA_Prev"]) else 0,
-        "Above_SMA30": bool(latest["Above_SMA30"]),
-        "Pct_Chg": round(float(latest["Pct_Chg"]), 2),
-        "WCR": round(float(latest["WCR"]) * 100, 1),
-        "MRS": round(float(latest["MRS"]), 2),
-        "S2_Level": round(float(latest["S2_Level"]), 2),
-        "Dist_S2_ATR": round(float(latest["Dist_S2_ATR"]), 2),
-        "AvgTurnover10_M": round(float(latest["AvgTurnover10"]) / 1_000_000, 1),
-        "RelTurnover": round(float(latest["RelTurnover"]), 2)
-    })
+    for ticker in batch:
+        try:
+            if len(batch) == 1:
+                raw = batch_data.copy()
+                if isinstance(raw.columns, pd.MultiIndex):
+                    raw.columns = raw.columns.get_level_values(0)
+            else:
+                if ticker not in batch_data.columns.get_level_values(0):
+                    continue
+                raw = batch_data[ticker].copy()
+            raw = raw.dropna(subset=["Close", "High", "Low", "Volume"])
+        except Exception:
+            continue
+            
+        if len(raw) < 55:
+            continue
+            
+        df = calc_hk_weekly_indicators(raw, bench_close)
+        df = classify_stage(df)
+        latest = df.iloc[-1]
+        
+        if pd.isna(latest["MRS"]) or pd.isna(latest["ATR10"]) or latest["ATR10"] <= 0:
+            continue
+            
+        results.append({
+            "Ticker": ticker,
+            "Name": name_map.get(ticker, ""),
+            "Close": round(float(latest["Close"]), 2),
+            "Sub_Stage": latest["Sub_Stage"],
+            "Base_Stage": latest["Base_Stage"],
+            "Stage_Changed": bool(latest["Stage_Changed"]),
+            "Weeks_In_Stage": int(latest["Weeks_In_Stage"]),
+            "SATA": int(latest["SATA"]),
+            "SATA_Prev": int(latest["SATA_Prev"]) if pd.notna(latest["SATA_Prev"]) else 0,
+            "Above_SMA30": bool(latest["Above_SMA30"]),
+            "Pct_Chg": round(float(latest["Pct_Chg"]), 2),
+            "WCR": round(float(latest["WCR"]) * 100, 1),
+            "MRS": round(float(latest["MRS"]), 2),
+            "S2_Level": round(float(latest["S2_Level"]), 2),
+            "Dist_S2_ATR": round(float(latest["Dist_S2_ATR"]), 2),
+            "AvgTurnover10_M": round(float(latest["AvgTurnover10"]) / 1_000_000, 1),
+            "RelTurnover": round(float(latest["RelTurnover"]), 2)
+        })
+    time.sleep(0.5)
 
 res_df = pd.DataFrame(results)
+print(f"成功計算 {len(res_df)} 隻股票")
+
+# 過濾 Core Total (10週均成交額 >= 1.5 億港元)
 core_df = res_df[res_df["AvgTurnover10_M"] >= (MIN_AVG_WEEKLY_TURNOVER_HKD / 1_000_000)].copy()
 
+# 濾網 A：突破前夕 (< 0.5x ATR)
 approaching_s2 = core_df[
     (core_df["Base_Stage"] == "1/3") &
     (core_df["Dist_S2_ATR"] > 0) &
@@ -203,6 +255,7 @@ approaching_s2 = core_df[
     (core_df["MRS"] > 0)
 ].sort_values("Dist_S2_ATR")
 
+# 濾網 B：剛轉入 Stage 2A 且收市強勢 (WCR >= 75%)
 s2_transition = core_df[
     (core_df["Sub_Stage"] == "2A") &
     (core_df["Stage_Changed"] == True) &
@@ -210,12 +263,13 @@ s2_transition = core_df[
     (core_df["Pct_Chg"] > 0)
 ].sort_values("MRS", ascending=False)
 
-bell_df = build_hk_bell_curve(core_df, min_stocks=2)
+# 強勢個股排行榜 (SATA >= 6 按 SATA 與 MRS 排序)
+top_leaders = core_df.sort_values(["SATA", "MRS"], ascending=[False, False]).head(80)
 
 # ==========================================
 # 4. 生成 HTML 互動儀表板
 # ==========================================
-def generate_html_dashboard(core_df, approaching_s2, s2_transition, bell_df, output_path="docs/index.html"):
+def generate_html_dashboard(core_df, approaching_s2, s2_transition, top_leaders, output_path="docs/index.html"):
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
     hkt_now = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M HKT")
     
@@ -223,6 +277,8 @@ def generate_html_dashboard(core_df, approaching_s2, s2_transition, bell_df, out
     s2_pct = stage_pct.get("2", 0.0)
     s13_pct = stage_pct.get("1/3", 0.0)
     s4_pct = stage_pct.get("4", 0.0)
+    sata6_pct = round((core_df["SATA"] >= 6).mean() * 100, 1) if not core_df.empty else 0.0
+    above30_pct = round(core_df["Above_SMA30"].mean() * 100, 1) if not core_df.empty else 0.0
     
     if s2_pct >= 50:
         env_label, env_color = "正面 (Stage 2 主導)", "#22c55e"
@@ -231,37 +287,31 @@ def generate_html_dashboard(core_df, approaching_s2, s2_transition, bell_df, out
     else:
         env_label, env_color = "負面 (Stage 4 偏弱)", "#ef4444"
 
+    # Plotly 圖表：全市場 SATA Score (0-10 分) 鐘形分佈圖
+    sata_counts = core_df["SATA"].value_counts().reindex(range(11), fill_value=0)
     bar_colors = [
-        "#22c55e" if x > 0 else ("#ef4444" if x < 0 else "#64748b")
-        for x in bell_df["Weekly_Net_Chg"]
+        "#ef4444" if s <= 3 else ("#f59e0b" if s <= 5 else "#22c55e")
+        for s in range(11)
     ]
     fig = go.Figure(data=[
         go.Bar(
-            x=bell_df["Sub_Industry"],
-            y=bell_df["SATA6_Pct"],
+            x=[f"{s} 分" for s in range(11)],
+            y=sata_counts.values,
             marker_color=bar_colors,
-            text=bell_df["SATA6_Pct"].astype(str) + "%",
+            text=sata_counts.values,
             textposition="outside",
-            hovertemplate=(
-                "<b>%{x}</b><br>"
-                "SATA ≥ 6 佔比: %{y}%<br>"
-                "高於 30W 均線: %{customdata[0]}%<br>"
-                "本週淨變化: %{customdata[1]:+d} 隻<br>"
-                "平均 MRS: %{customdata[2]}<extra></extra>"
-            ),
-            customdata=bell_df[["Above_SMA30_Pct", "Weekly_Net_Chg", "Avg_MRS"]].values
+            hovertemplate="<b>SATA %{x}</b><br>股票數量: %{y} 隻<extra></extra>"
         )
     ])
-    fig.add_hline(y=60, line_dash="dash", line_color="#22c55e", annotation_text="強勢區 (60%)")
-    fig.add_hline(y=40, line_dash="dash", line_color="#ef4444", annotation_text="弱勢區 (40%)")
     fig.update_layout(
-        title="港股通次行業市場寬度 (SATA ≥ 6 佔比｜綠=本週淨轉強，紅=淨轉弱)",
+        title=f"港股通 Core Total 市場寬度鐘形分佈 (SATA ≥ 6 佔比：{sata6_pct}% ｜ 高於 30W 均線：{above30_pct}%)",
         template="plotly_dark",
         paper_bgcolor="#0f172a",
         plot_bgcolor="#1e293b",
-        yaxis=dict(range=[0, 110], title="SATA ≥ 6 佔比 (%)"),
-        margin=dict(l=40, r=20, t=50, b=80),
-        height=420
+        yaxis=dict(title="股票數量 (隻)"),
+        xaxis=dict(title="SATA Score (紅=弱勢 0-3｜橙=中性 4-5｜綠=強勢 6-10)"),
+        margin=dict(l=40, r=20, t=55, b=55),
+        height=380
     )
     chart_html = fig.to_html(full_html=False, include_plotlyjs="cdn")
 
@@ -272,7 +322,8 @@ def generate_html_dashboard(core_df, approaching_s2, s2_transition, bell_df, out
 
     tv_app = to_tv_hkex(approaching_s2["Ticker"]) if not approaching_s2.empty else ""
     tv_s2a = to_tv_hkex(s2_transition["Ticker"]) if not s2_transition.empty else ""
-    display_cols = ["Ticker", "Name", "Sub_Industry", "Close", "Sub_Stage", "SATA", "Pct_Chg", "WCR", "MRS", "S2_Level", "Dist_S2_ATR", "AvgTurnover10_M"]
+    tv_top = to_tv_hkex(top_leaders["Ticker"].head(30)) if not top_leaders.empty else ""
+    display_cols = ["Ticker", "Name", "Close", "Sub_Stage", "SATA", "Pct_Chg", "WCR", "MRS", "S2_Level", "Dist_S2_ATR", "AvgTurnover10_M"]
 
     html = f"""<!DOCTYPE html>
 <html lang="zh-HK">
@@ -283,19 +334,20 @@ def generate_html_dashboard(core_df, approaching_s2, s2_transition, bell_df, out
 <style>
   body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }}
   .container {{ max-width: 1280px; margin: 0 auto; }}
-  .header {{ display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 12px; margin-bottom: 20px; }}
-  .cards {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }}
+  .header {{ display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 12px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }}
+  .cards {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 24px; }}
   .card {{ background: #1e293b; padding: 16px; border-radius: 10px; border-left: 4px solid #38bdf8; }}
-  .card h3 {{ margin: 0 0 8px 0; font-size: 14px; color: #94a3b8; }}
-  .card .val {{ font-size: 26px; font-weight: bold; }}
+  .card h3 {{ margin: 0 0 8px 0; font-size: 13px; color: #94a3b8; }}
+  .card .val {{ font-size: 24px; font-weight: bold; }}
   .section {{ background: #1e293b; padding: 20px; border-radius: 10px; margin-bottom: 24px; overflow-x: auto; }}
-  .section-head {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }}
+  .section-head {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px; }}
   button.copy-btn {{ background: #22c55e; color: #0f172a; border: none; padding: 6px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; }}
   button.copy-btn:hover {{ background: #16a34a; }}
   .data-table {{ width: 100%; border-collapse: collapse; font-size: 13px; }}
-  .data-table th, .data-table td {{ padding: 8px 10px; text-align: right; border-bottom: 1px solid #334155; }}
-  .data-table th:nth-child(-n+3), .data-table td:nth-child(-n+3) {{ text-align: left; }}
+  .data-table th, .data-table td {{ padding: 8px 10px; text-align: right; border-bottom: 1px solid #334155; white-space: nowrap; }}
+  .data-table th:nth-child(-n+2), .data-table td:nth-child(-n+2) {{ text-align: left; }}
   .data-table th {{ color: #94a3b8; background: #0f172a; }}
+  .data-table tr:hover {{ background: #334155; }}
 </style>
 </head>
 <body>
@@ -312,6 +364,7 @@ def generate_html_dashboard(core_df, approaching_s2, s2_transition, bell_df, out
     <div class="card" style="border-color:#22c55e;"><h3>Stage 2 (上升期)</h3><div class="val" style="color:#22c55e;">{s2_pct}%</div></div>
     <div class="card" style="border-color:#f59e0b;"><h3>Stage 1/3 (盤整期)</h3><div class="val" style="color:#f59e0b;">{s13_pct}%</div></div>
     <div class="card" style="border-color:#ef4444;"><h3>Stage 4 (下跌期)</h3><div class="val" style="color:#ef4444;">{s4_pct}%</div></div>
+    <div class="card" style="border-color:#22c55e;"><h3>SATA ≥ 6 強勢佔比</h3><div class="val" style="color:#22c55e;">{sata6_pct}%</div></div>
     <div class="card" style="border-color:#38bdf8;"><h3>Core Total 樣本數</h3><div class="val">{len(core_df)} 隻</div></div>
   </div>
 
@@ -319,7 +372,7 @@ def generate_html_dashboard(core_df, approaching_s2, s2_transition, bell_df, out
 
   <div class="section">
     <div class="section-head">
-      <h2 style="margin:0; font-size:18px;">突破前夕：Approaching Stage 2 (&lt; 0.5x ATR)</h2>
+      <h2 style="margin:0; font-size:18px;">突破前夕：Approaching Stage 2 (&lt; 0.5x ATR)（{len(approaching_s2)} 隻）</h2>
       <button class="copy-btn" onclick="navigator.clipboard.writeText('{tv_app}'); alert('已複製 TradingView 代碼！')">複製 TV 清單</button>
     </div>
     {df_to_html_table(approaching_s2, display_cols)}
@@ -327,10 +380,18 @@ def generate_html_dashboard(core_df, approaching_s2, s2_transition, bell_df, out
 
   <div class="section">
     <div class="section-head">
-      <h2 style="margin:0; font-size:18px;">剛轉入上升期：Stage 2A Transition (WCR ≥ 75%)</h2>
+      <h2 style="margin:0; font-size:18px;">剛轉入上升期：Stage 2A Transition (WCR ≥ 75%)（{len(s2_transition)} 隻）</h2>
       <button class="copy-btn" onclick="navigator.clipboard.writeText('{tv_s2a}'); alert('已複製 TradingView 代碼！')">複製 TV 清單</button>
     </div>
     {df_to_html_table(s2_transition, display_cols)}
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <h2 style="margin:0; font-size:18px;">強勢龍頭明細表：Top 80 (按 SATA 與 MRS 排序)</h2>
+      <button class="copy-btn" onclick="navigator.clipboard.writeText('{tv_top}'); alert('已複製前 30 名 TradingView 代碼！')">複製前 30 名 TV 代碼</button>
+    </div>
+    {df_to_html_table(top_leaders, display_cols)}
   </div>
 </div>
 </body>
@@ -340,4 +401,4 @@ def generate_html_dashboard(core_df, approaching_s2, s2_transition, bell_df, out
         f.write(html)
     print(f"儀表板已生成：{output_path}")
 
-generate_html_dashboard(core_df, approaching_s2, s2_transition, bell_df)
+generate_html_dashboard(core_df, approaching_s2, s2_transition, top_leaders)
